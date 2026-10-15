@@ -24,7 +24,7 @@ backend/
 - توثيق API: `drf-spectacular` على `/api/docs/`
 - الإعدادات تُقرأ من `.env` عبر `python-decouple`
 - CORS عبر `django-cors-headers`، والفلترة عبر `django-filter`
-- قاعدة البيانات: SQLite في التطوير (يمكن التبديل إلى PostgreSQL من `.env`)
+- قاعدة البيانات: PostgreSQL واحدة (خدمة `db` في Docker على المنفذ 5432) يستخدمها التشغيل المحلي و Docker معاً — شغّلها بـ `docker compose up -d db` قبل `runserver`
 - اللغة الافتراضية `ar` مع `en`، والمنطقة الزمنية `Asia/Riyadh`
 
 ## الأوامر
@@ -39,11 +39,25 @@ venv/Scripts/pip install <package>  # تثبيت حزمة (ثم تحديث requi
 venv/Scripts/pip freeze > requirements.txt
 ```
 
+## Docker
+`docker-compose.yml` يشغّل خدمتين: `db` (PostgreSQL 17) و `web` (Django على المنفذ **8001** لأن 8001 يستخدمه مشروع microtech-website).
+- `web` في compose يعمل بـ `runserver` مع ربط الكود (`.:/app`) لإعادة التحميل التلقائي.
+- الـ `Dockerfile` افتراضياً يشغّل `gunicorn` (للإنتاج)، و `entrypoint.sh` ينفّذ `migrate` و `collectstatic` عند كل تشغيل.
+- ملفات static تُخدم عبر `whitenoise`.
+- لا تستخدم الرمز `$` في قيم `.env` لأن compose يفسّره كمتغير.
+```bash
+docker compose up -d --build                         # تشغيل
+docker compose logs -f web                           # السجلات
+docker compose exec web python manage.py <command>   # أوامر Django داخل الحاوية
+docker compose down                                  # إيقاف (أضف -v لحذف قاعدة البيانات)
+```
+
 ## الإعداد على جهاز جديد
 ```bash
 python -m venv venv
 venv/Scripts/pip install -r requirements.txt
 cp .env.example .env    # ثم ضع SECRET_KEY جديداً
+docker compose up -d db
 python manage.py migrate
 ```
 
