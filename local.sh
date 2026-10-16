@@ -8,7 +8,7 @@
 #   ./local.sh logs [service]   follow logs (web, worker, beat, db, redis, minio, clamav)
 #   ./local.sh ps               container status
 #   ./local.sh superuser        create an admin account
-#   ./local.sh migrate          apply migrations
+#   ./local.sh migrate          makemigrations + migrate (also runs on every up/restart)
 #   ./local.sh makemigrations   create migrations after model changes
 #   ./local.sh manage <args>    any manage.py command (e.g. ./local.sh manage check)
 #   ./local.sh shell            Django shell
@@ -63,17 +63,17 @@ ensure_env() {
     done < .env.example
 }
 
-needs_initial_migrations() {
-    for app in $APPS; do
-        if ! ls "apps/${app}/migrations/"0001_*.py >/dev/null 2>&1; then
-            return 0
-        fi
-    done
-    return 1
+manage_once() {
+    # One-off container (the API may not be running yet); needs db/redis/minio up.
+    "${COMPOSE[@]}" run --rm --no-deps -e RUN_MIGRATIONS=0 web python manage.py "$@"
 }
 
-makemigrations() {
-    "${COMPOSE[@]}" run --rm --no-deps -e RUN_MIGRATIONS=0 web python manage.py makemigrations $APPS
+run_migrations() {
+    "${COMPOSE[@]}" up -d db redis minio
+    yellow "Creating migrations for model changes (makemigrations)..."
+    manage_once makemigrations $APPS
+    yellow "Applying migrations (migrate)..."
+    manage_once migrate --noinput
 }
 
 wait_for_api() {
@@ -120,11 +120,7 @@ cmd_up() {
     ensure_docker
     ensure_env
     "${COMPOSE[@]}" build
-    "${COMPOSE[@]}" up -d db redis minio
-    if needs_initial_migrations; then
-        yellow "First run: creating the initial migrations..."
-        makemigrations
-    fi
+    run_migrations
     "${COMPOSE[@]}" up -d
     wait_for_api
     print_urls
@@ -136,11 +132,11 @@ shift || true
 case "$cmd" in
     up|start)        cmd_up "$@" ;;
     down|stop)       ensure_docker; "${COMPOSE[@]}" --profile scan down ;;
-    restart)         ensure_docker; "${COMPOSE[@]}" restart; wait_for_api; print_urls ;;
+    restart)         ensure_docker; run_migrations; "${COMPOSE[@]}" restart; wait_for_api; print_urls ;;
     logs)            ensure_docker; "${COMPOSE[@]}" logs -f --tail=100 "$@" ;;
     ps|status)       ensure_docker; "${COMPOSE[@]}" --profile scan ps ;;
     superuser)       ensure_docker; "${COMPOSE[@]}" exec web python manage.py createsuperuser ;;
-    migrate)         ensure_docker; "${COMPOSE[@]}" exec web python manage.py migrate ;;
+    migrate)         ensure_docker; run_migrations ;;
     makemigrations)  ensure_docker; "${COMPOSE[@]}" exec web python manage.py makemigrations "$@" ;;
     manage)          ensure_docker; "${COMPOSE[@]}" exec web python manage.py "$@" ;;
     shell)           ensure_docker; "${COMPOSE[@]}" exec web python manage.py shell ;;
