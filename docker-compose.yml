@@ -1,3 +1,32 @@
+x-backend: &backend
+  build: .
+  restart: unless-stopped
+  env_file: .env
+  volumes:
+    - .:/app
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    minio:
+      condition: service_started
+
+x-backend-env: &backend-env
+  DB_ENGINE: django.db.backends.postgresql
+  DB_NAME: ${DB_NAME:-rt_db}
+  DB_USER: ${DB_USER:-rt_user}
+  DB_PASSWORD: ${DB_PASSWORD:-rt_password}
+  DB_HOST: db
+  DB_PORT: 5432
+  REDIS_URL: redis://redis:6379/0
+  CACHE_URL: redis://redis:6379/1
+  S3_ENDPOINT_URL: http://minio:9000
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:-rtminio}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:-rtminio-secret-key}
+  CLAMAV_HOST: clamav
+  CLAMAV_ENABLED: ${CLAMAV_ENABLED:-False}
+
 services:
   db:
     image: postgres:17-alpine
@@ -7,7 +36,7 @@ services:
       POSTGRES_USER: ${DB_USER:-rt_user}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-rt_password}
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "${DB_HOST_PORT:-5434}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -16,28 +45,69 @@ services:
       timeout: 5s
       retries: 10
 
-  web:
-    build: .
+  # Cache + Celery broker — not exposed outside the Docker network.
+  redis:
+    image: redis:7-alpine
     restart: unless-stopped
-    command: python manage.py runserver 0.0.0.0:8001
-    env_file: .env
-    environment:
-      DB_ENGINE: django.db.backends.postgresql
-      DB_NAME: ${DB_NAME:-rt_db}
-      DB_USER: ${DB_USER:-rt_user}
-      DB_PASSWORD: ${DB_PASSWORD:-rt_password}
-      DB_HOST: db
-      DB_PORT: 5432
-    ports:
-      - "${WEB_PORT:-8001}:8001"
+    command: redis-server --appendonly yes
     volumes:
-      - .:/app
-      - /app/venv
-      - media_data:/app/media
-    depends_on:
-      db:
-        condition: service_healthy
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # S3-compatible object storage: private archive bucket + public website bucket.
+  minio:
+    # minio/minio was removed from Docker Hub; pgsty/minio is a maintained community build of MinIO.
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-rtminio}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-rtminio-secret-key}
+      MINIO_API_CORS_ALLOW_ORIGIN: ${MINIO_CORS_ALLOW_ORIGIN:-*}
+    ports:
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+
+  # Virus scanner — optional locally: `./local.sh up --scan`
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    profiles: ["scan"]
+    volumes:
+      - clamav_data:/var/lib/clamav
+      - ./infra/clamav/clamd.conf:/etc/clamav/clamd.conf:ro
+
+  web:
+    <<: *backend
+    command: python manage.py runserver 0.0.0.0:8004
+    environment:
+      <<: *backend-env
+      RUN_MIGRATIONS: "1"
+    ports:
+      - "${WEB_PORT:-8004}:8004"
+
+  worker:
+    <<: *backend
+    command: celery -A config worker -l info --concurrency ${CELERY_CONCURRENCY:-2}
+    environment:
+      <<: *backend-env
+      RUN_MIGRATIONS: "0"
+
+  beat:
+    <<: *backend
+    command: celery -A config beat -l info -s /tmp/celerybeat-schedule
+    environment:
+      <<: *backend-env
+      RUN_MIGRATIONS: "0"
 
 volumes:
   postgres_data:
-  media_data:
+  redis_data:
+  minio_data:
+  clamav_data:
