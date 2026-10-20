@@ -10,3 +10,4 @@ staticfiles/
 .idea/
 Dockerfile
 docker-compose*.yml
+local.sh
