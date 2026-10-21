@@ -28,7 +28,7 @@ class WorkViewSet(ReorderMixin, viewsets.ModelViewSet):
     """
 
     serializer_class = WorkSerializer
-    filterset_fields = ['company', 'service', 'is_published', 'is_case_study', 'is_featured', 'created_by']
+    filterset_fields = ['company', 'services','is_published', 'is_case_study', 'is_featured', 'created_by']
     search_fields = ['title_ar', 'title_en', 'slug']
     ordering_fields = ['order', 'published_at', 'created_at']
     lookup_value_regex = r'\d+'
@@ -40,8 +40,8 @@ class WorkViewSet(ReorderMixin, viewsets.ModelViewSet):
 
     def get_queryset(self):
         media = WorkMedia.objects.select_related('asset').prefetch_related('asset__variants')
-        return Work.objects.select_related('company', 'service', 'cover', 'created_by').prefetch_related(
-            Prefetch('media', queryset=media), 'cover__variants',
+        return Work.objects.select_related('company', 'cover', 'created_by').prefetch_related(
+            Prefetch('media', queryset=media), 'cover__variants', 'services',
         )
 
     # --- edit rights ---------------------------------------------------------
