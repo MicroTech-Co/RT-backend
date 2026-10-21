@@ -21,7 +21,17 @@ from apps.core.turnstile import verify_turnstile
 from apps.core.utils import get_client_ip, get_user_agent, parse_bool
 from apps.portfolio.models import Work, WorkMedia
 
-from .models import BlogCategory, BlogPost, ContactMessage, Service, SiteSettings, TeamMember, Testimonial
+from .models import (
+    CONTACT_SERVICES,
+    BlogCategory,
+    BlogPost,
+    ContactMessage,
+    Service,
+    SiteSettings,
+    TeamMember,
+    Testimonial,
+    default_contact_services,
+)
 from .public_serializers import (
     PublicBlogCategorySerializer,
     PublicBlogPostDetailSerializer,
@@ -257,6 +267,7 @@ class PublicContactView(PublicMixin, APIView):
             phone=data.get('phone', ''),
             company_name=data.get('company_name', ''),
             message=data['message'],
+            services=dict(data.get('services') or default_contact_services()),
             language=(get_language() or '')[:5],
             ip=ip,
             user_agent=get_user_agent(request),
@@ -274,10 +285,11 @@ def _notify_new_message(message):
         User.objects.filter(is_active=True, role__in=[User.Role.ADMIN, User.Role.CONTENT_MANAGER])
         .values_list('email', flat=True)
     )
+    services = ', '.join(str(label) for key, label in CONTACT_SERVICES.items() if message.services.get(key)) or '-'
     body = (
         f'New message from the website contact form\n\n'
         f'Name: {message.name}\nEmail: {message.email}\nPhone: {message.phone}\n'
-        f'Company: {message.company_name}\n\n{message.message}\n\n'
+        f'Company: {message.company_name}\nServices: {services}\n\n{message.message}\n\n'
         f'{settings.DASHBOARD_URL.rstrip("/")}/messages/{message.pk}'
     )
     try:
