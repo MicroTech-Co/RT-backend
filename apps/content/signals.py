@@ -1,6 +1,6 @@
 """Instant publishing: any change to website content clears the API cache and revalidates Next.js."""
 
-from django.db.models.signals import post_delete, post_save
+from django.db.models.signals import m2m_changed, post_delete, post_save
 
 from apps.companies.models import Company
 from apps.core.revalidate import localized_paths, notify_public_change
@@ -33,3 +33,13 @@ for _model, (_tags, _paths_for) in PUBLIC_MODELS.items():
     _handler = _make_handler(_tags, _paths_for)
     post_save.connect(_handler, sender=_model, weak=False, dispatch_uid=f'public-save-{_model._meta.label}')
     post_delete.connect(_handler, sender=_model, weak=False, dispatch_uid=f'public-delete-{_model._meta.label}')
+
+
+def _work_services_changed(sender, instance, action, **kwargs):
+    # The serializer sets services after save(), so post_save fires before they change.
+    if action in ('post_add', 'post_remove', 'post_clear'):
+        notify_public_change('works', 'services', 'home', paths=localized_paths(f'/work/{instance.slug}'))
+
+
+m2m_changed.connect(_work_services_changed, sender=Work.services.through, weak=False,
+                    dispatch_uid='public-work-services')

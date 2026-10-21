@@ -3,10 +3,17 @@ from rest_framework import serializers
 
 from apps.archive.models import Asset
 from apps.archive.serializers import AssetBriefSerializer
+from apps.content.models import Service
 
 from .models import Work, WorkMedia
 
 GALLERY_KINDS = {Asset.Kind.IMAGE, Asset.Kind.VIDEO}
+
+
+class ServiceBriefSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Service
+        fields = ['id', 'title']
 
 
 def validate_work_asset(company_id, asset):
@@ -50,7 +57,7 @@ class WorkSerializer(serializers.ModelSerializer):
     """Publishing goes through /publish/ and /unpublish/ (admins & content managers)."""
 
     company_name = serializers.CharField(source='company.name', read_only=True)
-    service_title = serializers.CharField(source='service.title', read_only=True, default=None)
+    services_detail = ServiceBriefSerializer(source='services', many=True, read_only=True)
     cover = serializers.PrimaryKeyRelatedField(queryset=Asset.objects.alive(), required=False, allow_null=True)
     cover_detail = AssetBriefSerializer(source='cover', read_only=True)
     media = WorkMediaSerializer(many=True, read_only=True)
@@ -59,10 +66,10 @@ class WorkSerializer(serializers.ModelSerializer):
     class Meta:
         model = Work
         fields = [
-            'id', 'company', 'company_name', 'service', 'service_title', 'title_ar', 'title_en', 'slug',
+            'id', 'company', 'company_name', 'services', 'services_detail','title_ar', 'title_en', 'slug',
             'summary_ar', 'summary_en', 'cover', 'cover_detail', 'is_case_study',
             'challenge_ar', 'challenge_en', 'solution_ar', 'solution_en', 'results_ar', 'results_en',
-            'is_published', 'is_featured', 'order', 'published_at', 'media',
+            'duration_value', 'duration_unit', 'social_media_platforms', 'is_published', 'is_featured', 'order', 'published_at', 'media',
             'created_by', 'created_by_name', 'created_at', 'updated_at',
         ]
         read_only_fields = ['is_published', 'published_at', 'created_by', 'created_at', 'updated_at']
@@ -70,6 +77,9 @@ class WorkSerializer(serializers.ModelSerializer):
             'title_ar': {'required': True, 'allow_blank': False},
             'slug': {'required': False},
         }
+
+    def validate_social_media_platforms(self, value):
+        return list(dict.fromkeys(value))  # drop duplicates, keep the chosen order
 
     def validate(self, attrs):
         user = self.context['request'].user
@@ -80,6 +90,12 @@ class WorkSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     {'company': _('Remove the media before moving the work to another company.')}
                 )
+        duration_value = attrs.get('duration_value', getattr(instance, 'duration_value', None))
+        duration_unit = attrs.get('duration_unit', getattr(instance, 'duration_unit', ''))
+        if (duration_value is None) != (not duration_unit):
+            raise serializers.ValidationError(
+                {'duration_value': _('Set both the duration and its unit, or leave both empty.')}
+            )
         cover = attrs.get('cover')
         if cover is not None:
             try:

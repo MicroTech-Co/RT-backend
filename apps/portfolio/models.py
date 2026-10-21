@@ -1,6 +1,8 @@
 from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import TimeStampedModel
 from apps.core.utils import unique_slug
@@ -9,10 +11,26 @@ from apps.core.utils import unique_slug
 class Work(TimeStampedModel):
     """A portfolio item / case study. Its media are picked from the company's archive (no copies)."""
 
+    class DurationUnit(models.TextChoices):
+        DAY = 'day', _('Day')
+        MONTH = 'month', _('Month')
+        YEAR = 'year', _('Year')
+
+    class Platform(models.TextChoices):
+        FACEBOOK = 'facebook', 'Facebook'
+        INSTAGRAM = 'instagram', 'Instagram'
+        X = 'x', 'X (Twitter)'
+        TIKTOK = 'tiktok', 'TikTok'
+        SNAPCHAT = 'snapchat', 'Snapchat'
+        YOUTUBE = 'youtube', 'YouTube'
+        LINKEDIN = 'linkedin', 'LinkedIn'
+        THREADS = 'threads', 'Threads'
+        PINTEREST = 'pinterest', 'Pinterest'
+        WHATSAPP = 'whatsapp', 'WhatsApp'
+        TELEGRAM = 'telegram', 'Telegram'
+
     company = models.ForeignKey('companies.Company', on_delete=models.PROTECT, related_name='works')
-    service = models.ForeignKey(
-        'content.Service', on_delete=models.SET_NULL, null=True, blank=True, related_name='works',
-    )
+    services = models.ManyToManyField('content.Service', blank=True, related_name='works')
     title = models.CharField(max_length=255)  # translated
     slug = models.SlugField(max_length=270, unique=True, allow_unicode=True, blank=True)
     summary = models.TextField(blank=True)  # translated
@@ -23,6 +41,11 @@ class Work(TimeStampedModel):
     challenge = models.TextField(blank=True)  # translated
     solution = models.TextField(blank=True)  # translated
     results = models.TextField(blank=True)  # translated
+    duration_value = models.PositiveIntegerField(null=True, blank=True)
+    duration_unit = models.CharField(max_length=10, choices=DurationUnit.choices, blank=True)
+    social_media_platforms = ArrayField(
+        models.CharField(max_length=20, choices=Platform.choices), default=list, blank=True,
+    )
     is_published = models.BooleanField(default=False, db_index=True)
     is_featured = models.BooleanField(default=False, db_index=True)
     order = models.PositiveIntegerField(default=0, db_index=True)

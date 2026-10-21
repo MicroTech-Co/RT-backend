@@ -62,12 +62,15 @@ class PublicTeamMemberSerializer(serializers.ModelSerializer):
 
 class PublicWorkListSerializer(serializers.ModelSerializer):
     company = PublicCompanyBriefSerializer(read_only=True)
-    service = PublicServiceBriefSerializer(read_only=True)
+    services = PublicServiceBriefSerializer(many=True, read_only=True)
     cover = serializers.SerializerMethodField()
 
     class Meta:
         model = Work
-        fields = ['title', 'slug', 'summary', 'company', 'service', 'cover', 'is_case_study', 'is_featured', 'published_at']
+        fields = [
+            'title', 'slug', 'summary', 'company', 'services', 'cover', 'is_case_study',
+            'duration_value', 'duration_unit', 'social_media_platforms', 'is_featured', 'published_at',
+        ]
 
     def get_cover(self, obj):
         cover = _media(obj.cover, self.context)

@@ -63,8 +63,8 @@ def published_works():
     )
     return (
         Work.objects.filter(is_published=True)
-        .select_related('company', 'service', 'cover')
-        .prefetch_related(Prefetch('media', queryset=media), 'cover__variants')
+        .select_related('company', 'cover')
+        .prefetch_related(Prefetch('media', queryset=media), 'cover__variants', 'services')
     )
 
 
@@ -123,7 +123,7 @@ class PublicServiceViewSet(PublicMixin, viewsets.ReadOnlyModelViewSet):
         service = self.get_object()
         context = self.get_serializer_context()
         data = dict(PublicServiceSerializer(service, context=context).data)
-        data['works'] = PublicWorkListSerializer(published_works().filter(service=service), many=True, context=context).data
+        data['works'] = PublicWorkListSerializer(published_works().filter(services=service), many=True, context=context).data
         return Response(data)
 
 
@@ -145,7 +145,7 @@ class PublicWorkViewSet(PublicMixin, viewsets.ReadOnlyModelViewSet):
         queryset = published_works()
         params = self.request.query_params
         if params.get('service'):
-            queryset = queryset.filter(service__slug=params['service'])
+            queryset = queryset.filter(services__slug=params['service']).distinct()
         if params.get('company'):
             queryset = queryset.filter(company__slug=params['company'])
         if 'case_study' in params:
