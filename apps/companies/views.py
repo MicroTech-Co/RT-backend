@@ -3,15 +3,13 @@ from django.db.models.functions import Coalesce
 from rest_framework import viewsets
 
 from apps.archive.models import Asset
-from apps.audit.models import AuditLog
-from apps.audit.services import log_action
 from apps.core.mixins import AuditMixin, ReorderMixin
 from apps.core.permissions import IsAdminRole, IsContentManager, IsStaffMember
 from apps.core.revalidate import notify_public_change
 from apps.portfolio.models import Work
 
-from .models import Company, CompanyAccess
-from .serializers import CompanyAccessSerializer, CompanySerializer
+from .models import Company
+from .serializers import CompanySerializer
 
 
 def _count_subquery(queryset, output_field):
@@ -28,7 +26,6 @@ class CompanyViewSet(AuditMixin, ReorderMixin, viewsets.ModelViewSet):
       files        -> GET /assets/?company=<id>&folder=root   (and /folders/tree/?company=<id>)
       works        -> GET /works/?company=<id>
       testimonials -> GET /testimonials/?company=<id>
-      access       -> GET /company-access/?company=<id>
       log          -> GET /audit-logs/?company=<id>
     """
 
@@ -62,43 +59,11 @@ class CompanyViewSet(AuditMixin, ReorderMixin, viewsets.ModelViewSet):
         user = self.request.user
         if user.can_manage_content or user.has_files_access:
             return queryset
-        # Employees without file access only see the companies assigned to them.
-        return queryset.filter(accesses__user=user).distinct()
+        # Employees without file access have nothing to do with companies.
+        return queryset.none()
 
     def get_create_kwargs(self):
         return {'created_by': self.request.user}
 
     def after_reorder(self, objects):
         notify_public_change('clients', 'home')
-
-
-class CompanyAccessViewSet(viewsets.ModelViewSet):
-    """Grant / change / revoke an employee's access level on a company (admins only)."""
-
-    queryset = CompanyAccess.objects.select_related('user', 'company', 'granted_by')
-    serializer_class = CompanyAccessSerializer
-    permission_classes = [IsAdminRole]
-    filterset_fields = ['company', 'user', 'level']
-    search_fields = ['user__email', 'user__full_name', 'company__name_ar', 'company__name_en']
-    lookup_value_regex = r'\d+'
-
-    def _log(self, access, op, extra=None):
-        log_action(
-            self.request, AuditLog.Action.PERMISSION_CHANGE,
-            object_type='companyaccess', object_id=access.pk, object_repr=str(access)[:255],
-            company_id=access.company_id,
-            changes={'op': op, 'user': access.user_id, 'level': access.level, **(extra or {})},
-        )
-
-    def perform_create(self, serializer):
-        access = serializer.save(granted_by=self.request.user)
-        self._log(access, 'grant')
-
-    def perform_update(self, serializer):
-        before = serializer.instance.level
-        access = serializer.save(granted_by=self.request.user)
-        self._log(access, 'change', {'from': before})
-
-    def perform_destroy(self, instance):
-        self._log(instance, 'revoke')
-        instance.delete()

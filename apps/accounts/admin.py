@@ -10,7 +10,7 @@ from .models import User
 class UserCreationForm(BaseUserCreationForm):
     class Meta:
         model = User
-        fields = ('email', 'full_name', 'role', 'can_view_files')
+        fields = ('email', 'full_name', 'role', 'can_manage_files')
 
 
 class UserChangeForm(BaseUserChangeForm):
@@ -24,20 +24,20 @@ class UserAdmin(BaseUserAdmin):
     form = UserChangeForm
     add_form = UserCreationForm
     ordering = ['email']
-    list_display = ['email', 'full_name', 'role', 'can_view_files', 'is_active', 'totp_enabled', 'last_login']
-    list_filter = ['role', 'can_view_files', 'is_active', 'totp_enabled']
+    list_display = ['email', 'full_name', 'role', 'can_manage_files', 'is_active', 'totp_enabled', 'last_login']
+    list_filter = ['role', 'can_manage_files', 'is_active', 'totp_enabled']
     search_fields = ['email', 'full_name']
     readonly_fields = ['last_login', 'last_login_ip', 'date_joined', 'totp_enabled']
     fieldsets = (
         (None, {'fields': ('email', 'password')}),
-        (_('Profile'), {'fields': ('full_name', 'role', 'can_view_files')}),
+        (_('Profile'), {'fields': ('full_name', 'role', 'can_manage_files')}),
         (_('Status'), {'fields': ('is_active', 'is_staff', 'is_superuser', 'totp_enabled')}),
         (_('Activity'), {'fields': ('last_login', 'last_login_ip', 'date_joined')}),
     )
     add_fieldsets = (
         (None, {
             'classes': ('wide',),
-            'fields': ('email', 'full_name', 'role', 'can_view_files', 'password1', 'password2'),
+            'fields': ('email', 'full_name', 'role', 'can_manage_files', 'password1', 'password2'),
         }),
     )
     filter_horizontal = []

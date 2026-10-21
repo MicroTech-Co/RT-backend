@@ -24,7 +24,7 @@ class UserManager(BaseUserManager):
     def create_superuser(self, email, password=None, **extra_fields):
         extra_fields.update(is_staff=True, is_superuser=True)
         extra_fields.setdefault('role', self.model.Role.ADMIN)
-        extra_fields.setdefault('can_view_files', True)
+        extra_fields.setdefault('can_manage_files', True)
         return self._create_user(email, password, **extra_fields)
 
     def get_by_natural_key(self, username):
@@ -42,10 +42,12 @@ class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(_('email'), unique=True)
     full_name = models.CharField(_('full name'), max_length=150)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.EMPLOYEE, db_index=True)
-    can_view_files = models.BooleanField(
-        _('can view company files'),
+    can_manage_files = models.BooleanField(
+        _('can manage company files'),
         default=False,
-        help_text=_('Yes/No switch: whether this user can see the companies archive. Admins always can.'),
+        help_text=_(
+            'Yes/No switch for every company: view, upload and move files to the trash. Admins always can.'
+        ),
     )
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False, help_text=_('Can log into the Django admin site.'))
@@ -92,5 +94,5 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     @property
     def has_files_access(self):
-        """The "view company files" permission (yes / no)."""
-        return self.is_admin or self.can_view_files
+        """The "manage company files" permission (yes / no, all companies)."""
+        return self.is_admin or self.can_manage_files

@@ -9,7 +9,7 @@ from apps.core.validators import LOGO_EXTENSIONS, MaxFileSizeValidator
 
 
 class Company(TimeStampedModel):
-    """The hub of the system: archive folders/files, portfolio works and access all hang off it."""
+    """The hub of the system: archive folders/files and portfolio works hang off it."""
 
     class Status(models.TextChoices):
         ACTIVE = 'active', _('Active')
@@ -46,29 +46,3 @@ class Company(TimeStampedModel):
             source = getattr(self, 'name_en', '') or getattr(self, 'name_ar', '') or self.name
             self.slug = unique_slug(Company, source, self.pk)
         super().save(*args, **kwargs)
-
-
-class CompanyAccess(models.Model):
-    """Per-company access level for employees (admins and content managers have full access)."""
-
-    class Level(models.TextChoices):
-        VIEW = 'view', _('View')
-        UPLOAD = 'upload', _('Upload')
-        MANAGE = 'manage', _('Manage')
-
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='company_accesses')
-    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='accesses')
-    level = models.CharField(max_length=10, choices=Level.choices, default=Level.VIEW)
-    granted_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
-    )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        ordering = ['company_id', 'user_id']
-        constraints = [models.UniqueConstraint(fields=['user', 'company'], name='uniq_company_access')]
-        verbose_name_plural = 'company accesses'
-
-    def __str__(self):
-        return f'{self.user} → {self.company} ({self.level})'

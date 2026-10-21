@@ -265,21 +265,21 @@ class UserViewSet(viewsets.ModelViewSet):
     DELETE deactivates the account (history and audit log are kept).
     """
 
-    queryset = User.objects.prefetch_related('company_accesses__company')
+    queryset = User.objects.all()
     serializer_class = UserAdminSerializer
     permission_classes = [IsAdminRole]
-    filterset_fields = ['role', 'is_active', 'can_view_files', 'totp_enabled']
+    filterset_fields = ['role', 'is_active', 'can_manage_files', 'totp_enabled']
     search_fields = ['email', 'full_name']
     ordering_fields = ['full_name', 'email', 'date_joined', 'last_login']
     lookup_value_regex = r'\d+'
 
-    PERMISSION_FIELDS = ('role', 'can_view_files', 'is_active')
+    PERMISSION_FIELDS = ('role', 'can_manage_files', 'is_active')
 
     def perform_create(self, serializer):
         user = serializer.save()
         log_action(
             self.request, AuditLog.Action.CREATE, user,
-            changes={'role': user.role, 'can_view_files': user.can_view_files},
+            changes={'role': user.role, 'can_manage_files': user.can_manage_files},
         )
 
     def perform_update(self, serializer):
