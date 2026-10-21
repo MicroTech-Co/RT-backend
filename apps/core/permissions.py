@@ -3,19 +3,17 @@ Dashboard permissions.
 
 Role matrix (enforced here and in each view — never by hiding buttons in the UI):
 
-| Permission                    | Admin | Content manager | Employee                  |
-|-------------------------------|-------|-----------------|---------------------------|
-| Manage users & permissions    | yes   | no              | no                        |
-| Add / edit companies          | yes   | yes             | no                        |
-| View company files            | yes   | yes / no (*)    | yes / no (*)              |
-| Upload files                  | yes   | yes (*)         | if access level >= upload |
-| Delete file (to trash)        | yes   | yes (*)         | if access level = manage  |
-| Permanent delete              | yes   | no              | no                        |
-| Publish portfolio & blog      | yes   | yes             | drafts only               |
-| Audit log                     | yes   | no              | no                        |
+| Permission                    | Admin | Content manager | Employee     |
+|-------------------------------|-------|-----------------|--------------|
+| Manage users & permissions    | yes   | no              | no           |
+| Add / edit companies          | yes   | yes             | no           |
+| View / upload / trash files   | yes   | yes / no (*)    | yes / no (*) |
+| Permanent delete              | yes   | no              | no           |
+| Publish portfolio & blog      | yes   | yes             | drafts only  |
+| Audit log                     | yes   | no              | no           |
 
-(*) "View company files" is a yes/no switch per user (`User.can_view_files`).
-    A user who can't view files can't reach the archive at all.
+(*) "Manage company files" is one yes/no switch per user (`User.can_manage_files`)
+    that covers every company. A user without it can't reach the archive at all.
 """
 
 from django.conf import settings

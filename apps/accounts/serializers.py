@@ -2,8 +2,6 @@ from django.contrib.auth.password_validation import validate_password
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
-from apps.companies.models import CompanyAccess
-
 from .models import User
 
 
@@ -14,31 +12,22 @@ def permissions_for(user):
         'manage_companies': user.can_manage_content,
         'manage_content': user.can_manage_content,
         'publish': user.can_manage_content,
-        'view_files': user.has_files_access,
+        'manage_files': user.has_files_access,
         'purge_files': user.is_admin,
         'view_audit_log': user.is_admin,
     }
-
-
-class CompanyAccessBriefSerializer(serializers.ModelSerializer):
-    company_name = serializers.CharField(source='company.name', read_only=True)
-
-    class Meta:
-        model = CompanyAccess
-        fields = ['id', 'company', 'company_name', 'level']
 
 
 class UserSerializer(serializers.ModelSerializer):
     """The logged-in user (GET/PATCH /auth/me/)."""
 
     permissions = serializers.SerializerMethodField()
-    company_accesses = CompanyAccessBriefSerializer(many=True, read_only=True)
 
     class Meta:
         model = User
         fields = [
-            'id', 'email', 'full_name', 'role', 'can_view_files', 'is_active', 'totp_enabled',
-            'last_login', 'last_login_ip', 'date_joined', 'permissions', 'company_accesses',
+            'id', 'email', 'full_name', 'role', 'can_manage_files', 'is_active', 'totp_enabled',
+            'last_login', 'last_login_ip', 'date_joined', 'permissions',
         ]
         read_only_fields = [f for f in fields if f != 'full_name']
 
@@ -51,13 +40,12 @@ class UserAdminSerializer(serializers.ModelSerializer):
 
     password = serializers.CharField(write_only=True, required=False, style={'input_type': 'password'})
     permissions = serializers.SerializerMethodField()
-    company_accesses = CompanyAccessBriefSerializer(many=True, read_only=True)
 
     class Meta:
         model = User
         fields = [
-            'id', 'email', 'full_name', 'role', 'can_view_files', 'is_active', 'password',
-            'totp_enabled', 'last_login', 'last_login_ip', 'date_joined', 'permissions', 'company_accesses',
+            'id', 'email', 'full_name', 'role', 'can_manage_files', 'is_active', 'password',
+            'totp_enabled', 'last_login', 'last_login_ip', 'date_joined', 'permissions',
         ]
         read_only_fields = ['totp_enabled', 'last_login', 'last_login_ip', 'date_joined']
 

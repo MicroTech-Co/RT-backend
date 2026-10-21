@@ -20,7 +20,7 @@ from apps.core.pagination import LongListCursorPagination
 from apps.core.utils import parse_bool
 
 from .models import Asset, Folder
-from .permissions import FileAction, HasFilesAccess, deletable_company_ids, ensure_file_access
+from .permissions import FileAction, HasFilesAccess, ensure_file_access
 from .public import variant_urls
 from .serializers import (
     AssetSerializer,
@@ -85,16 +85,16 @@ class FolderViewSet(AuditMixin, viewsets.ModelViewSet):
         )
 
     def perform_create(self, serializer):
-        ensure_file_access(self.request.user, serializer.validated_data['company'].pk, FileAction.UPLOAD)
+        ensure_file_access(self.request.user, FileAction.UPLOAD)
         folder = serializer.save(created_by=self.request.user)
         log_action(self.request, AuditLog.Action.CREATE, folder)
 
     def perform_update(self, serializer):
-        ensure_file_access(self.request.user, serializer.instance.company_id, FileAction.UPLOAD)
+        ensure_file_access(self.request.user, FileAction.UPLOAD)
         super().perform_update(serializer)
 
     def perform_destroy(self, instance):
-        ensure_file_access(self.request.user, instance.company_id, FileAction.DELETE)
+        ensure_file_access(self.request.user, FileAction.DELETE)
         if instance.children.exists() or instance.assets.alive().exists():
             raise Conflict(_('The folder is not empty.'))
         super().perform_destroy(instance)
@@ -211,7 +211,7 @@ class AssetViewSet(
 
     def get_object(self):
         asset = super().get_object()
-        ensure_file_access(self.request.user, asset.company_id, ASSET_ACTION_RIGHTS.get(self.action, FileAction.VIEW))
+        ensure_file_access(self.request.user, ASSET_ACTION_RIGHTS.get(self.action, FileAction.VIEW))
         return asset
 
     def _out(self, asset):
@@ -269,11 +269,9 @@ class AssetViewSet(
 
     @action(detail=False, methods=['get'])
     def trash(self, request):
-        """Files in the trash (deleted less than 30 days ago) for companies you can delete in."""
+        """Files in the trash (deleted less than 30 days ago)."""
+        ensure_file_access(request.user, FileAction.DELETE)
         queryset = self.filter_queryset(self.get_queryset())
-        allowed = deletable_company_ids(request.user)
-        if allowed is not None:
-            queryset = queryset.filter(company_id__in=allowed)
         page = self.paginate_queryset(queryset)
         return self.get_paginated_response(AssetSerializer(page, many=True, context=self.get_serializer_context()).data)
 
@@ -299,9 +297,8 @@ class AssetViewSet(
     def bulk_delete(self, request):
         serializer = BulkIdsSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        ensure_file_access(request.user, FileAction.DELETE)
         assets = list(Asset.objects.alive().filter(pk__in=serializer.validated_data['ids']))
-        for asset in assets:
-            ensure_file_access(request.user, asset.company_id, FileAction.DELETE)
         with transaction.atomic():
             for asset in assets:
                 trash_asset(asset, request.user)
@@ -314,9 +311,9 @@ class AssetViewSet(
         serializer = BulkMoveSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         folder = serializer.validated_data['folder']
+        ensure_file_access(request.user, FileAction.UPLOAD)
         assets = list(Asset.objects.alive().filter(pk__in=serializer.validated_data['ids']))
         for asset in assets:
-            ensure_file_access(request.user, asset.company_id, FileAction.UPLOAD)
             if folder is not None and folder.company_id != asset.company_id:
                 raise ValidationError({'folder': _('The folder belongs to another company.')})
         with transaction.atomic():
@@ -368,7 +365,7 @@ class UploadViewSet(viewsets.GenericViewSet):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         company = data['company']
-        ensure_file_access(request.user, company.pk, FileAction.UPLOAD)
+        ensure_file_access(request.user, FileAction.UPLOAD)
 
         if data.get('sha256'):
             duplicate = Asset.objects.alive().filter(

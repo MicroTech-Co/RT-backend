@@ -15,7 +15,7 @@ RT-backend/
 │   ├── core/           ← صلاحيات، تخزين S3/MinIO، كاش الـ API العام، revalidate، ClamAV، أوامر الإدارة
 │   ├── accounts/       ← User (دخول بالإيميل، أدوار، TOTP)، تسجيل الدخول، إدارة الموظفين
 │   ├── audit/          ← AuditLog (من عمل شو وإمتى)
-│   ├── companies/      ← Company (المحور) و CompanyAccess
+│   ├── companies/      ← Company (المحور)
 │   ├── archive/        ← Folder, Asset, AssetVariant، الرفع المباشر لـ MinIO، مهام Celery
 │   ├── content/        ← Service, TeamMember, Testimonial, Blog, ContactMessage, SiteSettings + الـ API العام
 │   └── portfolio/      ← Work, WorkMedia (معرض الأعمال ودراسات الحالة)
@@ -54,8 +54,8 @@ RT-backend/
 
 ## الصلاحيات
 - الأدوار: `admin`، `content_manager`، `employee` (انظر الجدول في `apps/core/permissions.py`).
-- «رؤية ملفات الشركات» صلاحية نعم/لا لكل مستخدم (`User.can_view_files`)؛ الأدمن دائماً نعم.
-- الرفع/الحذف للموظف حسب `CompanyAccess.level` لكل شركة (`upload` / `manage`).
+- «إدارة ملفات الشركات» صلاحية نعم/لا واحدة لكل مستخدم (`User.can_manage_files`) تشمل كل الشركات: مشاهدة + رفع + حذف إلى السلة؛ الأدمن دائماً نعم.
+- الحذف النهائي للأدمن فقط. لا توجد صلاحيات لكل شركة على حدة.
 - التحقق دائماً في الـ backend، وكل رفع/تنزيل/حذف/تغيير صلاحية يُسجّل في `AuditLog`.
 
 ## الاصطلاحات
