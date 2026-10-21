@@ -12,6 +12,7 @@ from apps.companies.models import Company
 from apps.portfolio.models import Work
 
 from .models import BlogCategory, BlogPost, Service, SiteSettings, TeamMember, Testimonial
+from .serializers import ContactServicesSerializer
 
 
 def _media(asset, context):
@@ -149,6 +150,7 @@ class PublicContactSerializer(serializers.Serializer):
     phone = serializers.CharField(max_length=50, required=False, allow_blank=True)
     company_name = serializers.CharField(max_length=200, required=False, allow_blank=True)
     message = serializers.CharField(max_length=5000)
+    services = ContactServicesSerializer(required=False, help_text='Checked services; omitted keys are false.')
     turnstile_token = serializers.CharField(required=False, allow_blank=True, write_only=True)
     website = serializers.CharField(required=False, allow_blank=True, write_only=True,
                                     help_text='Honeypot — must stay empty.')

@@ -2,6 +2,7 @@ from django.conf import settings
 from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import TimeStampedModel
 from apps.core.utils import UploadTo, unique_slug
@@ -124,12 +125,27 @@ class BlogPost(TimeStampedModel):
         super().save(*args, **kwargs)
 
 
+# The "Which service interests you?" checkboxes of the contact form (fixed, not the Service model).
+CONTACT_SERVICES = {
+    'account_management': _('Account management'),
+    'content_creation': _('Content creation'),
+    'paid_ads': _('Paid ads'),
+    'visual_identity': _('Visual identity'),
+    'not_sure': _('Not sure'),
+}
+
+
+def default_contact_services():
+    return dict.fromkeys(CONTACT_SERVICES, False)
+
+
 class ContactMessage(models.Model):
     name = models.CharField(max_length=150)
     email = models.EmailField()
     phone = models.CharField(max_length=50, blank=True)
     company_name = models.CharField(max_length=200, blank=True)
     message = models.TextField()
+    services = models.JSONField(default=default_contact_services, blank=True)  # {key: bool} per CONTACT_SERVICES
     language = models.CharField(max_length=5, blank=True)
     is_read = models.BooleanField(default=False, db_index=True)
     ip = models.GenericIPAddressField(null=True, blank=True)

@@ -79,11 +79,23 @@ class BlogPostSerializer(serializers.ModelSerializer):
         return nh3.clean(value) if value else value
 
 
+class ContactServicesSerializer(serializers.Serializer):
+    """One checkbox per key of `CONTACT_SERVICES`; unchecked (or omitted) ones are false."""
+
+    account_management = serializers.BooleanField(default=False)
+    content_creation = serializers.BooleanField(default=False)
+    paid_ads = serializers.BooleanField(default=False)
+    visual_identity = serializers.BooleanField(default=False)
+    not_sure = serializers.BooleanField(default=False)
+
+
 class ContactMessageSerializer(serializers.ModelSerializer):
+    services = ContactServicesSerializer(read_only=True)
+
     class Meta:
         model = ContactMessage
         fields = [
-            'id', 'name', 'email', 'phone', 'company_name', 'message', 'language',
+            'id', 'name', 'email', 'phone', 'company_name', 'message', 'services', 'language',
             'is_read', 'ip', 'created_at',
         ]
         read_only_fields = [f for f in fields if f != 'is_read']
