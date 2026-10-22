@@ -5,7 +5,7 @@ from .models import BlogCategory, BlogPost, Service, SiteSettings, TeamMember, T
 
 @register(Service)
 class ServiceTranslationOptions(TranslationOptions):
-    fields = ('title', 'description')
+    fields = ('title', 'description', 'features_title', 'features_description', 'steps_title', 'steps_subtitle')
 
 
 @register(TeamMember)

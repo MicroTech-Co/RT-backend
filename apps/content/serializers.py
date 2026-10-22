@@ -11,12 +11,38 @@ def required_ar(*fields):
     return {f'{field}_ar': {'required': True, 'allow_blank': False} for field in fields}
 
 
+class ServiceFeatureSerializer(serializers.Serializer):
+    text_ar = serializers.CharField(max_length=255)
+    text_en = serializers.CharField(max_length=255, required=False, allow_blank=True)
+
+
+class ServiceStepSerializer(serializers.Serializer):
+    number = serializers.IntegerField(min_value=1)
+    title_ar = serializers.CharField(max_length=255)
+    title_en = serializers.CharField(max_length=255, required=False, allow_blank=True)
+    description_ar = serializers.CharField(max_length=2000, required=False, allow_blank=True)
+    description_en = serializers.CharField(max_length=2000, required=False, allow_blank=True)
+
+
+class ServiceFaqSerializer(serializers.Serializer):
+    question_ar = serializers.CharField(max_length=500)
+    question_en = serializers.CharField(max_length=500, required=False, allow_blank=True)
+    answer_ar = serializers.CharField(max_length=5000)
+    answer_en = serializers.CharField(max_length=5000, required=False, allow_blank=True)
+
+
 class ServiceSerializer(serializers.ModelSerializer):
+    features = serializers.ListField(child=ServiceFeatureSerializer(), required=False, max_length=50)
+    steps = serializers.ListField(child=ServiceStepSerializer(), required=False, max_length=30)
+    faqs = serializers.ListField(child=ServiceFaqSerializer(), required=False, max_length=50)
+
     class Meta:
         model = Service
         fields = [
             'id', 'title_ar', 'title_en', 'slug', 'icon', 'description_ar', 'description_en',
-            'order', 'is_active', 'created_at', 'updated_at',
+            'features_title_ar', 'features_title_en', 'features_description_ar', 'features_description_en',
+            'features', 'steps_title_ar', 'steps_title_en', 'steps_subtitle_ar', 'steps_subtitle_en', 'steps',
+            'faqs', 'order', 'is_active', 'created_at', 'updated_at',
         ]
         read_only_fields = ['created_at', 'updated_at']
         extra_kwargs = {**required_ar('title'), 'slug': {'required': False}}

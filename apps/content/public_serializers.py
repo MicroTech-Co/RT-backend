@@ -29,9 +29,47 @@ class PublicServiceBriefSerializer(serializers.ModelSerializer):
 
 
 class PublicServiceSerializer(serializers.ModelSerializer):
+    features = serializers.SerializerMethodField()
+    steps = serializers.SerializerMethodField()
+    faqs = serializers.SerializerMethodField()
+
     class Meta:
         model = Service
-        fields = ['title', 'slug', 'icon', 'description', 'order']
+        fields = [
+            'title', 'slug', 'icon', 'description', 'features_title', 'features_description', 'features',
+            'steps_title', 'steps_subtitle', 'steps', 'faqs', 'order',
+        ]
+
+    def get_features(self, obj):
+        lang = (get_language() or 'ar')[:2]
+        return [
+            feature.get(f'text_{lang}') or feature.get('text_ar')
+            for feature in (obj.features or [])
+            if isinstance(feature, dict)
+        ]
+
+    def get_steps(self, obj):
+        lang = (get_language() or 'ar')[:2]
+        steps = [step for step in (obj.steps or []) if isinstance(step, dict)]
+        return [
+            {
+                'number': step.get('number'),
+                'title': step.get(f'title_{lang}') or step.get('title_ar'),
+                'description': step.get(f'description_{lang}') or step.get('description_ar'),
+            }
+            for step in sorted(steps, key=lambda step: step.get('number') or 0)
+        ]
+
+    def get_faqs(self, obj):
+        lang = (get_language() or 'ar')[:2]
+        return [
+            {
+                'question': faq.get(f'question_{lang}') or faq.get('question_ar'),
+                'answer': faq.get(f'answer_{lang}') or faq.get('answer_ar'),
+            }
+            for faq in (obj.faqs or [])
+            if isinstance(faq, dict)
+        ]
 
 
 class PublicCompanyBriefSerializer(serializers.ModelSerializer):
