@@ -23,6 +23,16 @@ class Service(TimeStampedModel):
         validators=[FileExtensionValidator(LOGO_EXTENSIONS), MaxFileSizeValidator(2)],
     )
     description = models.TextField(blank=True)
+    features_title = models.CharField(max_length=255, blank=True)
+    features_description = models.TextField(blank=True)
+    # [{"text_ar": "...", "text_en": "..."}] — any number, in display order
+    features = models.JSONField(default=list, blank=True)
+    steps_title = models.CharField(max_length=255, blank=True)
+    steps_subtitle = models.TextField(blank=True)
+    # [{"number": 1, "title_ar": "...", "title_en": "...", "description_ar": "...", "description_en": "..."}]
+    steps = models.JSONField(default=list, blank=True)
+    # [{"question_ar": "...", "question_en": "...", "answer_ar": "...", "answer_en": "..."}]
+    faqs = models.JSONField(default=list, blank=True)
     order = models.PositiveIntegerField(default=0, db_index=True)
     is_active = models.BooleanField(default=True)
 
