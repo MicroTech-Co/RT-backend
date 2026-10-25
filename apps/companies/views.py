@@ -1,8 +1,12 @@
 from django.db.models import BigIntegerField, Count, IntegerField, OuterRef, Subquery, Sum
 from django.db.models.functions import Coalesce
 from rest_framework import viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
 from apps.archive.models import Asset
+from apps.audit.models import AuditLog
+from apps.audit.services import log_action
 from apps.core.mixins import AuditMixin, ReorderMixin
 from apps.core.permissions import IsAdminRole, IsContentManager, IsStaffMember
 from apps.core.revalidate import notify_public_change
@@ -10,6 +14,7 @@ from apps.portfolio.models import Work
 
 from .models import Company
 from .serializers import CompanySerializer
+from .services import purge_company
 
 
 def _count_subquery(queryset, output_field):
@@ -38,7 +43,7 @@ class CompanyViewSet(AuditMixin, ReorderMixin, viewsets.ModelViewSet):
     def get_permissions(self):
         if self.action in ('list', 'retrieve'):
             return [IsStaffMember()]
-        if self.action == 'destroy':
+        if self.action in ('destroy', 'purge'):
             return [IsAdminRole()]
         return [IsContentManager()]
 
@@ -67,3 +72,15 @@ class CompanyViewSet(AuditMixin, ReorderMixin, viewsets.ModelViewSet):
 
     def after_reorder(self, objects):
         notify_public_change('clients', 'home')
+
+    @action(detail=True, methods=['delete'])
+    def purge(self, request, pk=None):
+        """
+        Permanent delete of the company with all its works, testimonials, folders and files
+        (admins only). Cannot be undone. Returns {"works": n, "testimonials": n, "assets": n}.
+        """
+        company = self.get_object()
+        snapshot = {'object_type': 'company', 'object_id': company.pk, 'object_repr': str(company)}
+        deleted = purge_company(company)
+        log_action(request, AuditLog.Action.PURGE, changes=deleted, **snapshot)
+        return Response(deleted)

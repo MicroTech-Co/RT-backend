@@ -55,6 +55,21 @@ def purge_expired_trash():
 
 
 @shared_task
+def delete_stored_files_task(objects, uploads=()):
+    """Remove storage left behind by rows that are already deleted (e.g. a purged company)."""
+    for key, upload_id in uploads:
+        try:
+            storage.abort_multipart_upload(key, upload_id)
+        except storage.STORAGE_ERRORS:
+            logger.warning('Could not abort multipart upload %s', key, exc_info=True)
+    for key, bucket in objects:
+        try:
+            storage.delete_object(key, bucket=bucket)
+        except storage.STORAGE_ERRORS:
+            logger.warning('Could not delete %s', key, exc_info=True)
+
+
+@shared_task
 def cleanup_stale_uploads():
     """Abort uploads that were never completed and drop old rejected rows."""
     stale_before = timezone.now() - timedelta(hours=settings.ARCHIVE_STALE_UPLOAD_HOURS)

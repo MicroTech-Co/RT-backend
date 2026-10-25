@@ -76,13 +76,35 @@ def restore_asset(asset):
     queue_public_sync([asset.pk])
 
 
-def purge_asset(asset):
-    """Permanent delete: original, variants and public copies, then the database row."""
+def stored_objects(asset):
+    """[(key, bucket)] of everything the asset keeps in storage: original, variants, public copies."""
     keys = [(asset.storage_key, None)]
     for variant in asset.variants.all():
         keys.append((variant.storage_key, None))
         if variant.public_key:
             keys.append((variant.public_key, settings.S3_PUBLIC_BUCKET))
+    return keys
+
+
+def queue_storage_cleanup(objects, uploads=()):
+    """Delete these storage objects / abort these uploads after the transaction commits."""
+    if not (objects or uploads):
+        return
+
+    def send():
+        from .tasks import delete_stored_files_task
+
+        try:
+            delete_stored_files_task.delay(list(objects), list(uploads))
+        except Exception:
+            logger.warning('Could not queue storage cleanup', exc_info=True)
+
+    transaction.on_commit(send)
+
+
+def purge_asset(asset):
+    """Permanent delete: original, variants and public copies, then the database row."""
+    keys = stored_objects(asset)
     if asset.upload_id:
         try:
             storage.abort_multipart_upload(asset.storage_key, asset.upload_id)
