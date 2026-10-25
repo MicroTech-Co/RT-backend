@@ -1,0 +1,411 @@
+# Arabic translations for RT Backend.
+# Refresh after adding strings: ./local.sh manage makemessages -l ar
+# then fill the empty msgstr and run: ./local.sh manage compilemessages
+msgid ""
+msgstr ""
+"Project-Id-Version: RT Backend\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-25 12:35+0300\n"
+"PO-Revision-Date: 2026-10-25 12:35+0300\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "2FA enabled"
+msgstr "تفعيل التحقق بخطوتين"
+
+msgid "2FA reset"
+msgstr "إعادة ضبط التحقق بخطوتين"
+
+#, python-format
+msgid "A file can have at most %(max)s tags."
+msgstr "لا يمكن أن يحمل الملف أكثر من %(max)s وسماً."
+
+msgid "A folder cannot be moved inside itself."
+msgstr "لا يمكن نقل المجلد إلى داخل نفسه."
+
+msgid "A folder cannot be moved to another company."
+msgstr "لا يمكن نقل المجلد إلى شركة أخرى."
+
+msgid "A folder with this name already exists here."
+msgstr "يوجد مجلد بهذا الاسم هنا مسبقاً."
+
+msgid "A new version must have the same file type."
+msgstr "يجب أن تكون النسخة الجديدة من نوع الملف نفسه."
+
+msgid "A password is required for new users."
+msgstr "كلمة المرور مطلوبة للمستخدمين الجدد."
+
+msgid "A user with this email already exists."
+msgstr "يوجد مستخدم بهذا البريد الإلكتروني مسبقاً."
+
+msgid "AVIF"
+msgstr "AVIF"
+
+msgid "Account management"
+msgstr "إدارة الحسابات"
+
+msgid "Active"
+msgstr "نشطة"
+
+msgid "Activity"
+msgstr "النشاط"
+
+msgid "Admin"
+msgstr "مدير النظام"
+
+msgid "An identical file already exists in this company."
+msgstr "يوجد ملف مطابق في هذه الشركة مسبقاً."
+
+msgid "Archived"
+msgstr "مؤرشفة"
+
+msgid "Can log into the Django admin site."
+msgstr "يمكنه الدخول إلى لوحة إدارة Django."
+
+msgid "Content creation"
+msgstr "صناعة المحتوى"
+
+msgid "Content manager"
+msgstr "مدير المحتوى"
+
+#, python-format
+msgid "Could not complete the upload: %(error)s"
+msgstr "تعذّر إكمال الرفع: %(error)s"
+
+msgid "Create"
+msgstr "إنشاء"
+
+msgid "Day"
+msgstr "يوم"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Document"
+msgstr "مستند"
+
+msgid "Download"
+msgstr "تنزيل"
+
+msgid "Employee"
+msgstr "موظف"
+
+msgid "Employees can only edit their own unpublished drafts."
+msgstr "يمكن للموظف تعديل مسوداته غير المنشورة فقط."
+
+msgid "Failed login"
+msgstr "محاولة دخول فاشلة"
+
+#, python-format
+msgid "File is too large (max %(max)s MB)."
+msgstr "الملف كبير جداً (الحد الأقصى %(max)s ميغابايت)."
+
+msgid "File storage is temporarily unavailable. Please try again."
+msgstr "تخزين الملفات غير متاح مؤقتاً. يرجى المحاولة مرة أخرى."
+
+#, python-format
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"Use the link below to set a new password for the RT Marketing dashboard:\n"
+"%(link)s\n"
+"\n"
+"If you did not request this, you can ignore this email."
+msgstr ""
+"مرحباً %(name)s،\n"
+"\n"
+"استخدم الرابط التالي لتعيين كلمة مرور جديدة للوحة تحكم RT Marketing:\n"
+"%(link)s\n"
+"\n"
+"إذا لم تطلب ذلك، يمكنك تجاهل هذه الرسالة."
+
+msgid "If the email exists, a reset link has been sent."
+msgstr "إذا كان البريد الإلكتروني مسجلاً، فقد أُرسل إليه رابط إعادة التعيين."
+
+msgid "Image"
+msgstr "صورة"
+
+msgid "Infected"
+msgstr "مصاب"
+
+msgid "Infected file"
+msgstr "ملف مصاب"
+
+msgid "Invalid email or password."
+msgstr "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+
+msgid "Invalid file name."
+msgstr "اسم الملف غير صالح."
+
+msgid "Invalid folder name."
+msgstr "اسم المجلد غير صالح."
+
+msgid "Invalid refresh token."
+msgstr "رمز التحديث غير صالح."
+
+msgid "Invalid verification code."
+msgstr "رمز التحقق غير صحيح."
+
+msgid "Login"
+msgstr "تسجيل الدخول"
+
+msgid "Logout"
+msgstr "تسجيل الخروج"
+
+msgid "MP4 preview"
+msgstr "معاينة MP4"
+
+msgid "Month"
+msgstr "شهر"
+
+msgid "Move"
+msgstr "نقل"
+
+msgid "Not found."
+msgstr "غير موجود."
+
+msgid "Not sure"
+msgstr "غير متأكد"
+
+msgid "Only administrators and content managers can perform this action."
+msgstr "هذا الإجراء متاح لمديري النظام ومديري المحتوى فقط."
+
+msgid "Only administrators can perform this action."
+msgstr "هذا الإجراء متاح لمديري النظام فقط."
+
+msgid "Only administrators can permanently delete files."
+msgstr "الحذف النهائي للملفات متاح لمديري النظام فقط."
+
+msgid "Only images and videos can be shown in the portfolio."
+msgstr "يمكن عرض الصور والفيديوهات فقط في معرض الأعمال."
+
+msgid "Order saved."
+msgstr "تم حفظ الترتيب."
+
+msgid "PNG preview"
+msgstr "معاينة PNG"
+
+msgid "Paid ads"
+msgstr "الإعلانات الممولة"
+
+msgid "Password change"
+msgstr "تغيير كلمة المرور"
+
+msgid "Password reset"
+msgstr "إعادة تعيين كلمة المرور"
+
+msgid "Permanent delete"
+msgstr "حذف نهائي"
+
+msgid "Permission change"
+msgstr "تغيير الصلاحيات"
+
+msgid "Poster"
+msgstr "صورة الغلاف"
+
+msgid "Processing"
+msgstr "قيد المعالجة"
+
+msgid "Profile"
+msgstr "الملف الشخصي"
+
+msgid "Publish"
+msgstr "نشر"
+
+msgid "Ready"
+msgstr "جاهز"
+
+msgid "Rejected"
+msgstr "مرفوض"
+
+msgid "Remove the media before moving the work to another company."
+msgstr "احذف الوسائط قبل نقل العمل إلى شركة أخرى."
+
+msgid "Reset your password"
+msgstr "إعادة تعيين كلمة المرور"
+
+msgid "Restore"
+msgstr "استعادة"
+
+msgid "Set both the duration and its unit, or leave both empty."
+msgstr "حدّد المدة ووحدتها معاً، أو اترك الاثنين فارغين."
+
+msgid "Show the logo on the clients page."
+msgstr "إظهار الشعار في صفحة العملاء."
+
+msgid "Some ids do not exist."
+msgstr "بعض المعرّفات غير موجودة."
+
+msgid "Source file"
+msgstr "الملف الأصلي"
+
+msgid "Start the setup first."
+msgstr "ابدأ الإعداد أولاً."
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "The account has been unlocked."
+msgstr "تم فك قفل الحساب."
+
+msgid "The company is archived."
+msgstr "الشركة مؤرشفة."
+
+msgid "The current password is incorrect."
+msgstr "كلمة المرور الحالية غير صحيحة."
+
+msgid "The file belongs to another company."
+msgstr "الملف يتبع لشركة أخرى."
+
+msgid "The file extension cannot be changed."
+msgstr "لا يمكن تغيير امتداد الملف."
+
+msgid "The file is in the trash."
+msgstr "الملف في سلة المحذوفات."
+
+#, python-format
+msgid "The file is not available for download (status: %(status)s)."
+msgstr "الملف غير متاح للتنزيل (الحالة: %(status)s)."
+
+msgid "The file is still being processed."
+msgstr "الملف ما زال قيد المعالجة."
+
+#, python-format
+msgid "The file is too large (max %(max)s GB)."
+msgstr "الملف كبير جداً (الحد الأقصى %(max)s غيغابايت)."
+
+msgid "The file must come from the company's own archive."
+msgstr "يجب أن يكون الملف من أرشيف الشركة نفسها."
+
+msgid "The folder belongs to another company."
+msgstr "المجلد يتبع لشركة أخرى."
+
+msgid "The folder is not empty."
+msgstr "المجلد ليس فارغاً."
+
+msgid "The image is too large (max 10 MB)."
+msgstr "الصورة كبيرة جداً (الحد الأقصى 10 ميغابايت)."
+
+msgid "The login session expired. Please sign in again."
+msgstr "انتهت جلسة الدخول. يرجى تسجيل الدخول مرة أخرى."
+
+msgid "The parent folder belongs to another company."
+msgstr "المجلد الأب يتبع لشركة أخرى."
+
+msgid "The request conflicts with the current state of the resource."
+msgstr "الطلب يتعارض مع الحالة الحالية للعنصر."
+
+msgid "The reset link is invalid or has expired."
+msgstr "رابط إعادة التعيين غير صالح أو منتهي الصلاحية."
+
+msgid "The uploaded file is larger than allowed."
+msgstr "الملف المرفوع أكبر من الحجم المسموح."
+
+msgid "This file already exists in the company archive."
+msgstr "هذا الملف موجود مسبقاً في أرشيف الشركة."
+
+msgid "This file is already in the work."
+msgstr "هذا الملف مضاف إلى العمل مسبقاً."
+
+msgid "This file type is not allowed."
+msgstr "نوع الملف هذا غير مسموح."
+
+msgid "This item is used by other records and cannot be deleted."
+msgstr "لا يمكن حذف هذا العنصر لأنه مستخدم في سجلات أخرى."
+
+msgid "This query parameter is required."
+msgstr "هذا المعامل مطلوب في الطلب."
+
+msgid "Thumbnail"
+msgstr "صورة مصغّرة"
+
+#, python-format
+msgid ""
+"Too many failed login attempts. The account is locked for %(minutes)s "
+"minutes."
+msgstr "محاولات دخول فاشلة كثيرة. الحساب مقفل لمدة %(minutes)s دقيقة."
+
+msgid "Too many failed login attempts. Try again later."
+msgstr "محاولات دخول فاشلة كثيرة. حاول مرة أخرى لاحقاً."
+
+msgid "Two-factor authentication is already enabled. Ask an admin to reset it."
+msgstr "التحقق بخطوتين مفعّل مسبقاً. اطلب من مدير النظام إعادة ضبطه."
+
+msgid ""
+"Two-factor verification is required. Set up or verify your authenticator "
+"code."
+msgstr "التحقق بخطوتين مطلوب. قم بإعداد تطبيق المصادقة أو أدخل الرمز."
+
+msgid "Unpublish"
+msgstr "إلغاء النشر"
+
+msgid "Unsupported image type."
+msgstr "نوع الصورة غير مدعوم."
+
+msgid "Update"
+msgstr "تعديل"
+
+msgid "Upload"
+msgstr "رفع"
+
+msgid "Uploading"
+msgstr "قيد الرفع"
+
+msgid "Verification failed. Please try again."
+msgstr "فشل التحقق. يرجى المحاولة مرة أخرى."
+
+msgid "Video"
+msgstr "فيديو"
+
+msgid "Visual identity"
+msgstr "الهوية البصرية"
+
+msgid "WebP"
+msgstr "WebP"
+
+msgid "Year"
+msgstr "سنة"
+
+msgid ""
+"Yes/No switch for every company: view, upload and move files to the trash. "
+"Admins always can."
+msgstr ""
+"صلاحية نعم/لا لكل الشركات: مشاهدة الملفات ورفعها ونقلها إلى السلة. مدير "
+"النظام يملكها دائماً."
+
+msgid "You cannot deactivate your own account."
+msgstr "لا يمكنك تعطيل حسابك."
+
+msgid "You cannot remove your own admin role."
+msgstr "لا يمكنك إزالة دور مدير النظام عن نفسك."
+
+msgid "You do not have permission to delete company files."
+msgstr "ليست لديك صلاحية حذف ملفات الشركات."
+
+msgid "You do not have permission to upload company files."
+msgstr "ليست لديك صلاحية رفع ملفات الشركات."
+
+msgid "You do not have permission to view company files."
+msgstr "ليست لديك صلاحية مشاهدة ملفات الشركات."
+
+msgid "You need access to company files to attach media to portfolio works."
+msgstr "تحتاج صلاحية «إدارة ملفات الشركات» لإرفاق وسائط بالأعمال."
+
+msgid "Your message has been sent."
+msgstr "تم إرسال رسالتك."
+
+msgid "Your password has been reset. You can sign in now."
+msgstr "تمت إعادة تعيين كلمة المرور. يمكنك تسجيل الدخول الآن."
+
+msgid "can manage company files"
+msgstr "يمكنه إدارة ملفات الشركات"
+
+msgid "email"
+msgstr "البريد الإلكتروني"
+
+msgid "full name"
+msgstr "الاسم الكامل"

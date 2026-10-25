@@ -7,6 +7,8 @@ Two boto3 clients:
     signing is local computation and never opens a connection.
 """
 
+import hashlib
+import logging
 from functools import lru_cache
 from urllib.parse import quote
 
@@ -14,8 +16,11 @@ import boto3
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 from django.conf import settings
+from django.core.cache import cache
 from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import APIException
+
+logger = logging.getLogger(__name__)
 
 STORAGE_ERRORS = (BotoCoreError, ClientError)
 PUBLIC_CACHE_CONTROL = 'public, max-age=31536000, immutable'
@@ -125,13 +130,35 @@ def content_disposition(filename, inline=False):
     return f"{kind}; filename=\"{fallback}\"; filename*=UTF-8''{quote(filename)}"
 
 
-def presign_download(key, expires, filename=None, inline=False, content_type=None, bucket=None):
+def presign_download(key, expires, filename=None, inline=False, content_type=None, bucket=None, cache_control=None):
     params = {'Bucket': _bucket(bucket), 'Key': key}
     if filename:
         params['ResponseContentDisposition'] = content_disposition(filename, inline=inline)
     if content_type:
         params['ResponseContentType'] = content_type
+    if cache_control:
+        params['ResponseCacheControl'] = cache_control
     return signing_client().generate_presigned_url('get_object', Params=params, ExpiresIn=expires)
+
+
+def presign_preview(key, expires):
+    """
+    Signed URL for an inline preview (thumbnail, poster...). Every new signature is a new URL,
+    so the same URL is reused from Redis for two thirds of its lifetime and tells the browser
+    to cache the file: reopening a list no longer downloads every thumbnail again.
+    """
+    cache_key = f'presign:{expires}:{hashlib.md5(key.encode()).hexdigest()}'
+    try:
+        url = cache.get(cache_key)
+    except Exception:  # Redis down: sign a fresh URL
+        url = None
+    if url is None:
+        url = presign_download(key, expires, cache_control=f'private, max-age={expires}')
+        try:
+            cache.set(cache_key, url, expires * 2 // 3)
+        except Exception:
+            logger.warning('Could not cache signed URL', exc_info=True)
+    return url
 
 
 def download_file(key, path, bucket=None):

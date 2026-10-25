@@ -35,6 +35,9 @@ class Service(TimeStampedModel):
     faqs = models.JSONField(default=list, blank=True)
     order = models.PositiveIntegerField(default=0, db_index=True)
     is_active = models.BooleanField(default=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
+    )
 
     class Meta:
         ordering = ['order', 'id']
@@ -59,6 +62,9 @@ class TeamMember(TimeStampedModel):
     linkedin_url = models.URLField(blank=True)
     order = models.PositiveIntegerField(default=0, db_index=True)
     is_active = models.BooleanField(default=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
+    )
 
     class Meta:
         ordering = ['order', 'id']
@@ -77,6 +83,9 @@ class Testimonial(TimeStampedModel):
     rating = models.PositiveSmallIntegerField(default=5, validators=[MinValueValidator(1), MaxValueValidator(5)])
     is_published = models.BooleanField(default=False, db_index=True)
     order = models.PositiveIntegerField(default=0, db_index=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
+    )
 
     class Meta:
         ordering = ['order', '-created_at']
