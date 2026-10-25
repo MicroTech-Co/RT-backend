@@ -35,6 +35,7 @@ class ServiceSerializer(serializers.ModelSerializer):
     features = serializers.ListField(child=ServiceFeatureSerializer(), required=False, max_length=50)
     steps = serializers.ListField(child=ServiceStepSerializer(), required=False, max_length=30)
     faqs = serializers.ListField(child=ServiceFaqSerializer(), required=False, max_length=50)
+    created_by_name = serializers.CharField(source='created_by.full_name', read_only=True, default=None)
 
     class Meta:
         model = Service
@@ -42,33 +43,37 @@ class ServiceSerializer(serializers.ModelSerializer):
             'id', 'title_ar', 'title_en', 'slug', 'icon', 'description_ar', 'description_en',
             'features_title_ar', 'features_title_en', 'features_description_ar', 'features_description_en',
             'features', 'steps_title_ar', 'steps_title_en', 'steps_subtitle_ar', 'steps_subtitle_en', 'steps',
-            'faqs', 'order', 'is_active', 'created_at', 'updated_at',
+            'faqs', 'order', 'is_active', 'created_by', 'created_by_name', 'created_at', 'updated_at',
         ]
-        read_only_fields = ['created_at', 'updated_at']
+        read_only_fields = ['created_by', 'created_at', 'updated_at']
         extra_kwargs = {**required_ar('title'), 'slug': {'required': False}}
 
 
 class TeamMemberSerializer(serializers.ModelSerializer):
+    created_by_name = serializers.CharField(source='created_by.full_name', read_only=True, default=None)
+
     class Meta:
         model = TeamMember
         fields = [
             'id', 'name_ar', 'name_en', 'position_ar', 'position_en', 'photo', 'bio_ar', 'bio_en',
-            'linkedin_url', 'order', 'is_active', 'created_at', 'updated_at',
+            'linkedin_url', 'order', 'is_active', 'created_by', 'created_by_name', 'created_at', 'updated_at',
         ]
-        read_only_fields = ['created_at', 'updated_at']
+        read_only_fields = ['created_by', 'created_at', 'updated_at']
         extra_kwargs = required_ar('name')
 
 
 class TestimonialSerializer(serializers.ModelSerializer):
     company_name = serializers.CharField(source='company.name', read_only=True, default=None)
+    created_by_name = serializers.CharField(source='created_by.full_name', read_only=True, default=None)
 
     class Meta:
         model = Testimonial
         fields = [
             'id', 'company', 'company_name', 'person_name_ar', 'person_name_en', 'position_ar', 'position_en',
-            'quote_ar', 'quote_en', 'rating', 'is_published', 'order', 'created_at', 'updated_at',
+            'quote_ar', 'quote_en', 'rating', 'is_published', 'order', 'created_by', 'created_by_name',
+            'created_at', 'updated_at',
         ]
-        read_only_fields = ['created_at', 'updated_at']
+        read_only_fields = ['created_by', 'created_at', 'updated_at']
         extra_kwargs = required_ar('person_name', 'quote')
 
 

@@ -82,6 +82,6 @@ def variant_urls(asset, *, public=True):
                 continue
             url = storage.public_url(variant.public_key)
         else:
-            url = storage.presign_download(variant.storage_key, settings.ARCHIVE_DOWNLOAD_URL_EXPIRY)
+            url = storage.presign_preview(variant.storage_key, settings.ARCHIVE_DOWNLOAD_URL_EXPIRY)
         urls[variant.kind] = {'url': url, 'width': variant.width, 'height': variant.height, 'mime': variant.mime}
     return urls or None

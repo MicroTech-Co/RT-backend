@@ -38,7 +38,7 @@ def thumb_url(asset):
     variant = variants.get(AssetVariant.Kind.THUMB) or variants.get(AssetVariant.Kind.POSTER)
     if variant is None:
         return None
-    return storage.presign_download(variant.storage_key, settings.ARCHIVE_DOWNLOAD_URL_EXPIRY)
+    return storage.presign_preview(variant.storage_key, settings.ARCHIVE_DOWNLOAD_URL_EXPIRY)
 
 
 # --- folders -------------------------------------------------------------------

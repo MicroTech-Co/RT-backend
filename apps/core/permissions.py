@@ -9,11 +9,16 @@ Role matrix (enforced here and in each view — never by hiding buttons in the U
 | Add / edit companies          | yes   | yes             | no           |
 | View / upload / trash files   | yes   | yes / no (*)    | yes / no (*) |
 | Permanent delete              | yes   | no              | no           |
-| Publish portfolio & blog      | yes   | yes             | drafts only  |
+| Works, blog, services, team,  | yes   | yes             | drafts only  |
+| testimonials (publish/order)  |       |                 | (**)         |
+| Site settings                 | yes   | yes             | read only    |
+| Contact messages              | yes   | yes             | no           |
 | Audit log                     | yes   | no              | no           |
 
 (*) "Manage company files" is one yes/no switch per user (`User.can_manage_files`)
     that covers every company. A user without it can't reach the archive at all.
+(**) Employees add unpublished drafts and edit/delete only their own drafts; attaching
+    archive media to a work also needs "manage company files".
 """
 
 from django.conf import settings

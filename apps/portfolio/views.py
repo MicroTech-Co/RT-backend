@@ -46,12 +46,12 @@ class WorkViewSet(ReorderMixin, viewsets.ModelViewSet):
 
     # --- edit rights ---------------------------------------------------------
 
-    def _ensure_can_edit(self, work):
+    def _ensure_can_edit(self, work, needs_files=False):
         user = self.request.user
         if user.can_manage_content:
             return
-        if not user.has_files_access:
-            raise PermissionDenied(_('You need access to company files to prepare portfolio works.'))
+        if needs_files and not user.has_files_access:
+            raise PermissionDenied(_('You need access to company files to attach media to portfolio works.'))
         if work.is_published or work.created_by_id != user.pk:
             raise PermissionDenied(_('Employees can only edit their own unpublished drafts.'))
 
@@ -62,10 +62,7 @@ class WorkViewSet(ReorderMixin, viewsets.ModelViewSet):
         queue_public_sync(ids)
 
     def perform_create(self, serializer):
-        user = self.request.user
-        if not (user.can_manage_content or user.has_files_access):
-            raise PermissionDenied(_('You need access to company files to prepare portfolio works.'))
-        work = serializer.save(created_by=user)
+        work = serializer.save(created_by=self.request.user)
         log_action(self.request, AuditLog.Action.CREATE, work)
 
     def perform_update(self, serializer):
@@ -125,7 +122,7 @@ class WorkViewSet(ReorderMixin, viewsets.ModelViewSet):
         work = self.get_object()
         if request.method == 'GET':
             return Response(WorkMediaSerializer(work.media.all(), many=True, context={'work': work}).data)
-        self._ensure_can_edit(work)
+        self._ensure_can_edit(work, needs_files=True)
         serializer = WorkMediaSerializer(data=request.data, context={'work': work, 'request': request})
         serializer.is_valid(raise_exception=True)
         if 'order' not in serializer.validated_data:
@@ -140,7 +137,7 @@ class WorkViewSet(ReorderMixin, viewsets.ModelViewSet):
     @action(detail=True, methods=['patch', 'delete'], url_path=r'media/(?P<media_id>[0-9]+)')
     def media_detail(self, request, pk=None, media_id=None):
         work = self.get_object()
-        self._ensure_can_edit(work)
+        self._ensure_can_edit(work, needs_files=True)
         item = work.media.filter(pk=media_id).first()
         if item is None:
             return Response({'detail': _('Not found.')}, status=status.HTTP_404_NOT_FOUND)

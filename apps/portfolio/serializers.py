@@ -98,6 +98,10 @@ class WorkSerializer(serializers.ModelSerializer):
             )
         cover = attrs.get('cover')
         if cover is not None:
+            if not (user.can_manage_content or user.has_files_access):
+                raise serializers.ValidationError(
+                    {'cover': _('You need access to company files to attach media to portfolio works.')}
+                )
             try:
                 validate_work_asset(company.pk, cover)
             except serializers.ValidationError as exc:

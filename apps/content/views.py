@@ -44,28 +44,73 @@ class ContentViewSet(AuditMixin, viewsets.ModelViewSet):
         notify_public_change(*self.public_tags)
 
 
-class ServiceViewSet(ReorderMixin, ContentViewSet):
-    queryset = Service.objects.all()
+class DraftContentViewSet(ContentViewSet):
+    """
+    Employees add drafts (hidden from the website) and edit/delete their own drafts;
+    admins & content managers publish (`publish_field`), order and edit everything.
+    """
+
+    publish_field = 'is_published'
+
+    def get_permissions(self):
+        if self.action == 'reorder':
+            return [IsContentManager()]
+        return [IsStaffMember()]
+
+    def _ensure_can_edit(self, obj):
+        user = self.request.user
+        if not user.can_manage_content and (getattr(obj, self.publish_field) or obj.created_by_id != user.pk):
+            raise PermissionDenied(_('Employees can only edit their own unpublished drafts.'))
+
+    def _strip_manager_fields(self, serializer):
+        if not self.request.user.can_manage_content:
+            serializer.validated_data.pop(self.publish_field, None)
+            serializer.validated_data.pop('order', None)
+
+    def get_create_kwargs(self):
+        kwargs = {'created_by': self.request.user}
+        if not self.request.user.can_manage_content:
+            kwargs[self.publish_field] = False
+        return kwargs
+
+    def perform_create(self, serializer):
+        self._strip_manager_fields(serializer)
+        super().perform_create(serializer)
+
+    def perform_update(self, serializer):
+        self._ensure_can_edit(serializer.instance)
+        self._strip_manager_fields(serializer)
+        super().perform_update(serializer)
+
+    def perform_destroy(self, instance):
+        self._ensure_can_edit(instance)
+        super().perform_destroy(instance)
+
+
+class ServiceViewSet(ReorderMixin, DraftContentViewSet):
+    queryset = Service.objects.select_related('created_by')
     serializer_class = ServiceSerializer
-    filterset_fields = ['is_active']
+    filterset_fields = ['is_active', 'created_by']
     search_fields = ['title_ar', 'title_en', 'slug']
     ordering_fields = ['order', 'created_at']
     public_tags = ('services', 'home')
+    publish_field = 'is_active'
 
 
-class TeamMemberViewSet(ReorderMixin, ContentViewSet):
-    queryset = TeamMember.objects.all()
+class TeamMemberViewSet(ReorderMixin, DraftContentViewSet):
+    queryset = TeamMember.objects.select_related('created_by')
     serializer_class = TeamMemberSerializer
-    filterset_fields = ['is_active']
+    filterset_fields = ['is_active', 'created_by']
     search_fields = ['name_ar', 'name_en', 'position_ar', 'position_en']
     ordering_fields = ['order', 'created_at']
     public_tags = ('team',)
+    publish_field = 'is_active'
 
 
-class TestimonialViewSet(ReorderMixin, ContentViewSet):
-    queryset = Testimonial.objects.select_related('company')
+class TestimonialViewSet(ReorderMixin, DraftContentViewSet):
+    queryset = Testimonial.objects.select_related('company', 'created_by')
     serializer_class = TestimonialSerializer
-    filterset_fields = ['company', 'is_published', 'rating']
+    filterset_fields = ['company', 'is_published', 'rating', 'created_by']
     search_fields = ['person_name_ar', 'person_name_en', 'quote_ar', 'quote_en']
     ordering_fields = ['order', 'created_at', 'rating']
     public_tags = ('testimonials', 'clients', 'home')
