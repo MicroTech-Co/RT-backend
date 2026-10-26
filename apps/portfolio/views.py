@@ -174,4 +174,5 @@ class WorkViewSet(ReorderMixin, viewsets.ModelViewSet):
             from apps.core.revalidate import notify_public_change
 
             notify_public_change('works', paths=[f'/{lang}/work/{work.slug}' for lang in ('ar', 'en')])
-        return Response(WorkMediaSerializer(work.media.all(), many=True, context={'work': work}).data)
+        media = WorkMedia.objects.filter(work=work).select_related('asset').prefetch_related('asset__variants')  # not the stale prefetch
+        return Response(WorkMediaSerializer(media, many=True, context={'work': work}).data)

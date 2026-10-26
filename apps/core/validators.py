@@ -1,9 +1,28 @@
+import re
+
 from django.core.exceptions import ValidationError
 from django.utils.deconstruct import deconstructible
 from django.utils.translation import gettext_lazy as _
 
 IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif']
 LOGO_EXTENSIONS = ['svg', 'png', 'webp', 'jpg', 'jpeg']
+
+# Scripts, event handlers and embedded documents run when an SVG is opened directly.
+UNSAFE_SVG = re.compile(
+    rb'<\s*(script|foreignObject|iframe|embed|object)\b|\son[a-z]+\s*=|javascript\s*:|<!ENTITY',
+    re.IGNORECASE,
+)
+
+
+def validate_safe_svg(file):
+    """Reject SVG files with active content (they are served as-is from the public bucket)."""
+    if not file or not file.name.lower().endswith('.svg'):
+        return
+    file.seek(0)
+    content = file.read()
+    file.seek(0)
+    if UNSAFE_SVG.search(content):
+        raise ValidationError(_('The SVG file contains scripts or unsafe content.'))
 
 
 @deconstructible
