@@ -409,3 +409,6 @@ msgstr "البريد الإلكتروني"
 
 msgid "full name"
 msgstr "الاسم الكامل"
+
+msgid "The SVG file contains scripts or unsafe content."
+msgstr "ملف SVG يحتوي على سكربت أو محتوى غير آمن."

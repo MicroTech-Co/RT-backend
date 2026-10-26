@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.archive.permissions import FileAction, can_access_files
+from apps.core.validators import validate_safe_svg
 
 from .models import Company
 
@@ -23,6 +24,10 @@ class CompanySerializer(serializers.ModelSerializer):
             'name_ar': {'required': True, 'allow_blank': False},
             'slug': {'required': False},
         }
+
+    def validate_logo(self, value):
+        validate_safe_svg(value)
+        return value
 
     def get_assets_count(self, obj):
         return getattr(obj, 'assets_count', None)

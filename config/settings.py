@@ -191,6 +191,8 @@ LOGIN_OTP_TOKEN_MAX_AGE = 300  # seconds between password step and OTP step
 AXES_FAILURE_LIMIT = config('AXES_FAILURE_LIMIT', default=5, cast=int)
 AXES_COOLOFF_TIME = timedelta(minutes=config('AXES_COOLOFF_MINUTES', default=30, cast=int))
 AXES_LOCKOUT_PARAMETERS = ['username']
+# LoginView calls authenticate(username=<email>); axes would otherwise read USERNAME_FIELD ('email').
+AXES_USERNAME_FORM_FIELD = 'username'
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_CALLABLE = 'apps.accounts.lockout.lockout_response'
 AXES_IPWARE_META_PRECEDENCE_ORDER = ['HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR']

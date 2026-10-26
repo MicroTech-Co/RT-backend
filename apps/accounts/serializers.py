@@ -1,4 +1,5 @@
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
@@ -66,7 +67,10 @@ class UserAdminSerializer(serializers.ModelSerializer):
         if self.instance is None and not attrs.get('password'):
             raise serializers.ValidationError({'password': _('A password is required for new users.')})
         if attrs.get('password'):
-            validate_password(attrs['password'], user=self.instance or User(email=attrs.get('email', '')))
+            try:
+                validate_password(attrs['password'], user=self.instance or User(email=attrs.get('email', '')))
+            except DjangoValidationError as exc:
+                raise serializers.ValidationError({'password': list(exc.messages)})
         if self.instance is not None and self.instance.pk == request.user.pk:
             if attrs.get('is_active') is False:
                 raise serializers.ValidationError({'is_active': _('You cannot deactivate your own account.')})

@@ -2,7 +2,7 @@ import nh3
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
-from apps.core.validators import IMAGE_EXTENSIONS
+from apps.core.validators import IMAGE_EXTENSIONS, validate_safe_svg
 
 from .models import BlogCategory, BlogPost, ContactMessage, Service, SiteSettings, TeamMember, Testimonial
 
@@ -11,12 +11,24 @@ def required_ar(*fields):
     return {f'{field}_ar': {'required': True, 'allow_blank': False} for field in fields}
 
 
-class ServiceFeatureSerializer(serializers.Serializer):
+class JSONItemSerializer(serializers.Serializer):
+    """
+    An item of a JSON list field. Validated on its own so a partial (PATCH) parent
+    doesn't make the item's required keys optional.
+    """
+
+    def run_validation(self, data=serializers.empty):
+        if self.parent is not None:
+            return self.__class__().run_validation(data)  # standalone copy: its own root, never partial
+        return super().run_validation(data)
+
+
+class ServiceFeatureSerializer(JSONItemSerializer):
     text_ar = serializers.CharField(max_length=255)
     text_en = serializers.CharField(max_length=255, required=False, allow_blank=True)
 
 
-class ServiceStepSerializer(serializers.Serializer):
+class ServiceStepSerializer(JSONItemSerializer):
     number = serializers.IntegerField(min_value=1)
     title_ar = serializers.CharField(max_length=255)
     title_en = serializers.CharField(max_length=255, required=False, allow_blank=True)
@@ -24,7 +36,7 @@ class ServiceStepSerializer(serializers.Serializer):
     description_en = serializers.CharField(max_length=2000, required=False, allow_blank=True)
 
 
-class ServiceFaqSerializer(serializers.Serializer):
+class ServiceFaqSerializer(JSONItemSerializer):
     question_ar = serializers.CharField(max_length=500)
     question_en = serializers.CharField(max_length=500, required=False, allow_blank=True)
     answer_ar = serializers.CharField(max_length=5000)
@@ -47,6 +59,10 @@ class ServiceSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['created_by', 'created_at', 'updated_at']
         extra_kwargs = {**required_ar('title'), 'slug': {'required': False}}
+
+    def validate_icon(self, value):
+        validate_safe_svg(value)
+        return value
 
 
 class TeamMemberSerializer(serializers.ModelSerializer):
@@ -132,7 +148,7 @@ class ContactMessageSerializer(serializers.ModelSerializer):
         read_only_fields = [f for f in fields if f != 'is_read']
 
 
-class StatSerializer(serializers.Serializer):
+class StatSerializer(JSONItemSerializer):
     value = serializers.CharField(max_length=30)
     label_ar = serializers.CharField(max_length=100)
     label_en = serializers.CharField(max_length=100, required=False, allow_blank=True)
